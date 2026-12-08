@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nano HUB - Everything in one PLACE</title>
+    <style>
+        :root {
+            --bg-main: #0f1117;
+            --bg-sidebar: #161922;
+            --bg-card: #1e222d;
+            --bg-card-inactive: #161922;
+            --accent: #4f8cff;
+            --start-btn: #22c55e;
+            --start-btn-hover: #16a34a;
+            --text-main: #ffffff;
+            --text-muted: #6b7280;
+            --border: #2a2f3d;
+            --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: 65px;
+            background-color: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+        }
+
+        .brand-tagline {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-top {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 7px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s var(--smooth), border-color 0.2s var(--smooth), transform 0.2s var(--smooth);
+        }
+
+        .btn-top:hover {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        aside {
+            width: 140px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 10px;
+            gap: 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: background-color 0.25s var(--smooth), color 0.25s var(--smooth), border-color 0.25s var(--smooth), transform 0.25s var(--smooth);
+            border: 1px solid transparent;
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border-color: var(--accent);
+        }
+
+        .nav-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: transform 0.3s var(--smooth);
+        }
+
+        .nav-item.active .nav-circle {
+            transform: scale(1.06);
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 36px 24px 48px;
+            overflow: hidden;
+        }
+
+        .tab-header {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .save-status {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .game-stage {
+            display: flex;
+            flex: 1;
+            gap: 48px;
+            align-items: center;
+            overflow: hidden;
+            padding-left: 16px;
+        }
+
+        .start-column {
+            width: 170px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            flex-shrink: 0;
+        }
+
+        .btn-start {
+            background-color: var(--start-btn);
+            color: #052e16;
+            border: none;
+            border-radius: 12px;
+            padding: 18px 28px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 6px 24px rgba(34, 197, 94, 0.25);
+            transition: background-color 0.2s var(--smooth), transform 0.28s var(--smooth), box-shadow 0.28s var(--smooth);
+        }
+
+        .btn-start:hover {
+            background-color: var(--start-btn-hover);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 10px 28px rgba(34, 197, 94, 0.35);
+        }
+
+        .btn-start:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .games-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            height: 100%;
+            overflow-y: auto;
+            padding: 10px 10px 10px 40px;
+        }
+
+        .games-column {
+            width: 100%;
+            max-width: 620px;
+            margin-left: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .game-card {
+            background-color: var(--bg-card-inactive);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 20px;
+            color: var(--text-muted);
+            opacity: 0.45;
+            transform: translateX(12px) scale(0.98);
+            cursor: pointer;
+            transition:
+                padding 0.42s var(--smooth),
+                margin 0.42s var(--smooth),
+                background 0.42s var(--smooth),
+                border-color 0.42s var(--smooth),
+                color 0.35s var(--smooth),
+                opacity 0.35s var(--smooth),
+                transform 0.45s var(--smooth),
+                box-shadow 0.42s var(--smooth);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-card:hover:not(.active) {
+            opacity: 0.8;
+            transform: translateX(4px) scale(0.995);
+            border-color: #4b5563;
+            color: #d1d5db;
+        }
+
+        .game-card.active {
+            background: linear-gradient(135deg, #232938 0%, #1a1f2c 100%);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 28px 24px;
+            margin: 4px 0;
+            color: var(--text-main);
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .game-title {
+            font-size: 1rem;
+            font-weight: 600;
+            transition: font-size 0.38s var(--smooth), font-weight 0.38s var(--smooth);
+        }
+
+        .game-card.active .game-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .game-meta {
+            display: none;
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .game-card.active .game-meta {
+            display: block;
+            animation: fadeMeta 0.35s var(--smooth) forwards;
+        }
+
+        .game-hint {
+            font-size: 0.78rem;
+            transition: opacity 0.25s var(--smooth);
+        }
+
+        .game-card.active .game-hint {
+            display: none;
+        }
+
+        @keyframes fadeMeta {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 32px 24px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        footer {
+            height: 36px;
+            background-color: var(--bg-sidebar);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        footer span {
+            color: #ef4444;
+            margin-left: 4px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 12px;
+            width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal h3 {
+            font-size: 1.1rem;
+        }
+
+        .modal input {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-logo">Nano HUB</div>
+            <div class="brand-tagline">Everything in one PLACE</div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-top" type="button" onclick="openAddModal()">Add</button>
+            <button class="btn-top" type="button" onclick="selectExeFile()">Select</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <aside>
+            <div class="nav-item active" data-tab="Steam" onclick="switchTab('Steam', this)">
+                <div class="nav-circle">S</div>
+                <span class="nav-label">Steam</span>
+            </div>
+            <div class="nav-item" data-tab="Epic Games" onclick="switchTab('Epic Games', this)">
+                <div class="nav-circle">E</div>
+                <span class="nav-label">Epic Games</span>
+            </div>
+            <div class="nav-item" data-tab="Xbox" onclick="switchTab('Xbox', this)">
+                <div class="nav-circle">X</div>
+                <span class="nav-label">Xbox</span>
+            </div>
+            <div class="nav-item" data-tab="Alles andere" onclick="switchTab('Alles andere', this)">
+                <div class="nav-circle">•••</div>
+                <span class="nav-label">Alles andere</span>
+            </div>
+        </aside>
+
+        <main>
+            <div class="tab-header">
+                <span id="current-tab-name">Steam</span>
+                <span class="save-status" id="save-status">Lädt...</span>
+            </div>
+
+            <div class="game-stage">
+                <div class="start-column">
+                    <button class="btn-start" type="button" onclick="launchSelectedGame()">Start</button>
+                </div>
+
+                <div class="games-wrapper">
+                    <div class="games-column" id="games-list"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        Made with <span>♥</span>
+    </footer>
+
+    <div class="modal-backdrop" id="add-modal">
+        <div class="modal">
+            <h3>Spiel hinzufügen</h3>
+            <input type="text" id="new-game-name" placeholder="Spielname">
+            <input type="text" id="new-game-path" placeholder="Pfad zur .exe oder Launch-URI">
+            <div class="modal-buttons">
+                <button class="btn-top" type="button" onclick="closeAddModal()">Abbrechen</button>
+                <button class="btn-top" type="button" style="background: var(--accent);" onclick="saveNewGame()">Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let library = {
+            "Steam": [],
+            "Epic Games": [],
+            "Xbox": [],
+            "Alles andere": []
+        };
+        let currentTab = "Steam";
+        let selectedIndex = 0;
+
+        function setStatus(msg, err = false) {
+            const el = document.getElementById("save-status");
+            if (!el) return;
+            el.textContent = msg;
+            el.style.color = err ? "#ef4444" : "#22c55e";
+        }
+
+        function applyState(data) {
+            if (!data || typeof data !== "object") return;
+            const rawLib = data.library || {};
+            library = {
+                "Steam": Array.isArray(rawLib["Steam"]) ? rawLib["Steam"] : [],
+                "Epic Games": Array.isArray(rawLib["Epic Games"]) ? rawLib["Epic Games"] : [],
+                "Xbox": Array.isArray(rawLib["Xbox"]) ? rawLib["Xbox"] : [],
+                "Alles andere": Array.isArray(rawLib["Alles andere"]) ? rawLib["Alles andere"] : []
+            };
+            currentTab = (data.currentTab && Object.prototype.hasOwnProperty.call(library, data.currentTab))
+                ? data.currentTab
+                : "Steam";
+            selectedIndex = (Number.isInteger(data.selectedIndex) && data.selectedIndex >= 0)
+                ? data.selectedIndex
+                : 0;
+        }
+
+        async function persistToPython() {
+            const payload = {
+                library: library,
+                currentTab: currentTab,
+                selectedIndex: selectedIndex
+            };
+            if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_library === "function") {
+                const ok = await window.pywebview.api.save_library(JSON.stringify(payload));
+                if (ok) {
+                    setStatus("Gespeichert");
+                } else {
+                    setStatus("Fehler beim Speichern", true);
+                }
+            } else {
+                setStatus("Kein Python-Backend");
+            }
+        }
+
+        function syncTabUi() {
+            document.getElementById("current-tab-name").innerText = currentTab;
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.classList.toggle("active", item.getAttribute("data-tab") === currentTab);
+            });
+        }
+
+        function buildCards() {
+            const listEl = document.getElementById("games-list");
+            listEl.innerHTML = "";
+            const games = library[currentTab] || [];
+
+            if (games.length === 0) {
+                listEl.innerHTML = `<div class="empty-state">Noch keine Spiele in <strong>${escapeHtml(currentTab)}</strong>. Nutze oben <strong>Add</strong> oder <strong>Select</strong>.</div>`;
+                return;
+            }
+
+            if (selectedIndex >= games.length || selectedIndex < 0) {
+                selectedIndex = 0;
+            }
+
+            games.forEach((game, idx) => {
+                const card = document.createElement("div");
+                card.className = "game-card" + (idx === selectedIndex ? " active" : "");
+                card.dataset.index = idx;
+                card.innerHTML = `
+                    <div class="game-meta">${escapeHtml(currentTab)} • Ausgewählt</div>
+                    <div class="game-title">${escapeHtml(game.name)}</div>
+                    <div class="game-hint">Auswählen</div>
+                `;
+                card.onclick = () => selectGame(idx);
+                listEl.appendChild(card);
+            });
+        }
+
+        async function selectGame(idx) {
+            if (idx === selectedIndex) return;
+            selectedIndex = idx;
+
+            const cards = document.querySelectorAll("#games-list .game-card");
+            cards.forEach((card, i) => {
+                if (i === selectedIndex) {
+                    card.classList.add("active");
+                    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                } else {
+                    card.classList.remove("active");
+                }
+            });
+
+            await persistToPython();
+        }
+
+        async function switchTab(tabName, element) {
+            currentTab = tabName;
+            selectedIndex = 0;
+            syncTabUi();
+            buildCards();
+            await persistToPython();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = String(text ?? "");
+            return div.innerHTML;
+        }
+
+        function launchSelectedGame() {
+            const games = library[currentTab] || [];
+            if (!games[selectedIndex]) return;
+            const game = games[selectedIndex];
+
+            if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.start_game === "function") {
+                window.pywebview.api.start_game(game.path, game.name, currentTab);
+            }
+        }
+
+        async function selectExeFile() {
+            if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.select_file === "function") {
+                const filePath = await window.pywebview.api.select_file();
+                if (filePath) {
+                    const fileName = filePath.split(/[\\/]/).pop().replace(/\.exe$/i, "");
+                    if (!Array.isArray(library[currentTab])) library[currentTab] = [];
+                    library[currentTab].push({ name: fileName, path: filePath });
+                    selectedIndex = library[currentTab].length - 1;
+                    buildCards();
+                    await persistToPython();
+                }
+            } else {
+                openAddModal();
+            }
+        }
+
+        function openAddModal() {
+            document.getElementById("add-modal").style.display = "flex";
+            document.getElementById("new-game-name").focus();
+        }
+
+        function closeAddModal() {
+            document.getElementById("add-modal").style.display = "none";
+            document.getElementById("new-game-name").value = "";
+            document.getElementById("new-game-path").value = "";
+        }
+
+        async function saveNewGame() {
+            const name = document.getElementById("new-game-name").value.trim();
+            const path = document.getElementById("new-game-path").value.trim();
+            if (!name) return;
+
+            if (!Array.isArray(library[currentTab])) library[currentTab] = [];
+            library[currentTab].push({ name: name, path: path });
+            selectedIndex = library[currentTab].length - 1;
+            closeAddModal();
+            buildCards();
+            await persistToPython();
+        }
+
+        document.getElementById("new-game-name").addEventListener("keydown", e => {
+            if (e.key === "Enter") saveNewGame();
+        });
+        document.getElementById("new-game-path").addEventListener("keydown", e => {
+            if (e.key === "Enter") saveNewGame();
+        });
+
+        async function initApp() {
+            if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.load_library === "function") {
+                const raw = await window.pywebview.api.load_library();
+                const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+                applyState(parsed);
+                setStatus("Geladen");
+            } else {
+                setStatus("Bereit");
+            }
+            syncTabUi();
+            buildCards();
+        }
+
+        window.addEventListener("pywebviewready", () => {
+            initApp();
+        });
+    </script>
+</body>
+</html>
